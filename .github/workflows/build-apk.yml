@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
 
     permissions:
-      contents: read
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -65,3 +65,26 @@ jobs:
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: warn
           retention-days: 30
+
+      - name: Rename APKs for release
+        if: github.event_name != 'pull_request'
+        run: |
+          mkdir -p release-assets
+          cp app/build/outputs/apk/debug/*.apk release-assets/JumpMaster-v1.0.0-debug.apk
+          cp app/build/outputs/apk/release/*.apk release-assets/JumpMaster-v1.0.0-release-unsigned.apk
+          ls -la release-assets
+
+      - name: Publish APKs to GitHub Releases
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: JumpMaster v1.0.0
+          body: |
+            Automated APK build from ${{ github.sha }}
+
+            ## Artifacts
+            - `JumpMaster-v1.0.0-debug.apk` — debug build
+            - `JumpMaster-v1.0.0-release-unsigned.apk` — release build (unsigned)
+          files: release-assets/*.apk
+          make_latest: true
