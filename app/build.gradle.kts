@@ -6,12 +6,12 @@ plugins {
 
 android {
     namespace = "com.jumpmaster.app"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.jumpmaster.app"
         minSdk = 26
-        targetSdk = 34
+        targetSdk = 37
         versionCode = 1
         versionName = "1.0"
     }
